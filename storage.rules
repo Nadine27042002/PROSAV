@@ -1,0 +1,47 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // ========================================
+    // RÈGLES POUR LES PHOTOS DE PROFIL
+    // ========================================
+    // Format: profile_images/profile_{userId}.jpg
+    match /profile_images/profile_{userId}.jpg {
+      // Lecture : tous les utilisateurs authentifiés
+      allow read: if request.auth != null;
+
+      // Écriture : uniquement son propre profil
+      // Limite de taille : 5 MB
+      allow write: if request.auth != null
+                   && request.auth.uid == userId
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // Autoriser aussi d'autres formats d'images de profil
+    match /profile_images/{fileName} {
+      // Lecture : tous les utilisateurs authentifiés
+      allow read: if request.auth != null;
+
+      // Écriture : utilisateur authentifié
+      // Vérifier que le nom du fichier contient l'UID de l'utilisateur
+      allow write: if request.auth != null
+                   && fileName.matches('profile_' + request.auth.uid + '.*')
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // ========================================
+    // RÈGLES POUR LES PHOTOS DE DEMANDES
+    // ========================================
+    match /job_photos/{allPaths=**} {
+      // Lecture : tous les utilisateurs authentifiés
+      allow read: if request.auth != null;
+
+      // Écriture : utilisateur authentifié
+      // Limite de taille : 10 MB
+      allow write: if request.auth != null
+                   && request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

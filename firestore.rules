@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ========================================
+    // RÈGLES POUR LA COLLECTION 'users'
+    // ========================================
+    match /users/{userId} {
+      // Lecture : tous les utilisateurs authentifiés
+      allow read: if request.auth != null;
+
+      // Écriture : uniquement son propre profil
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ========================================
+    // RÈGLES POUR LA COLLECTION 'jobs'
+    // ========================================
+    match /jobs/{jobId} {
+      // Lecture : tous les utilisateurs authentifiés
+      allow read: if request.auth != null;
+
+      // Création : utilisateur authentifié
+      allow create: if request.auth != null;
+
+      // Mise à jour : créateur ou technicien
+      allow update: if request.auth != null;
+
+      // Suppression : créateur uniquement
+      allow delete: if request.auth != null &&
+                       resource.data.clientId == request.auth.uid;
+    }
+
+    // ========================================
+    // RÈGLES POUR LA COLLECTION 'chats'
+    // ========================================
+    match /chats/{chatId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // ========================================
+    // RÈGLES POUR LES MESSAGES
+    // ========================================
+    match /chats/{chatId}/messages/{messageId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+

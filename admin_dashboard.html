@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard - ProSav</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+/* Reset & Variables */
+:root {
+  --primary: #FF6B00; /* Orange principal */
+  --primary-hover: #e66000;
+  --accent: #0066FF; /* Bleu accent */
+  --accent-hover: #0052cc;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #1E2937;
+  --text-light: #6B7280;
+  --border: #F1F5F9;
+  --danger: #EF4444;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --radius: 24px;
+  --radius-sm: 12px;
+  --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.08);
+  --shadow-card: 0 4px 20px -2px rgba(0,0,0,0.05);
+  --glass: rgba(255, 255, 255, 0.9);
+}
+
+* { box-sizing: border-box; }
+
+body{
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin:0;
+  padding: 0;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout & Glass Navbar */
+.main-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.navbar-glass {
+  position: sticky;
+  top: 20px;
+  z-index: 100;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin: 0 24px 40px 24px;
+  padding: 16px 24px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.4);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text);
+}
+.logo-icon {
+  background: linear-gradient(135deg, var(--primary) 0%, #FF9E00 100%);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.search-controls {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+  margin: 0 40px;
+  max-width: 600px;
+}
+
+.modern-input {
+  background: #F1F5F9;
+  border: 1px solid transparent;
+  padding: 12px 20px;
+  border-radius: 50px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  outline: none;
+  color: var(--text);
+}
+.modern-input:focus {
+  background: white;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1);
+}
+.search-controls input { flex: 1; padding-left: 45px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 18px center; }
+
+.tabs-container {
+  display: flex;
+  background: #F1F5F9;
+  padding: 5px;
+  border-radius: 50px;
+  gap: 5px;
+}
+.tab {
+  padding: 10px 24px;
+  border-radius: 40px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.tab:hover:not(.active) { color: var(--text); }
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+  padding: 0 24px;
+}
+.stat-card {
+  background: var(--surface);
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+.stat-card:hover { transform: translateY(-5px); }
+.stat-icon {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  opacity: 0.1;
+}
+.stat-card.orange .stat-icon { background: var(--warning); color: var(--warning); opacity: 0.2; }
+.stat-card.blue .stat-icon { background: var(--accent); color: var(--accent); opacity: 0.2; }
+.stat-card.green .stat-icon { background: var(--success); color: var(--success); opacity: 0.2; }
+
+.stat-value { font-size: 36px; font-weight: 800; color: var(--text); margin-bottom: 5px; line-height: 1; }
+.stat-label { color: var(--text-light); font-size: 13px; font-weight: 600; letter-spacing: 0.5px; }
+
+/* Buttons */
+button{
+  cursor:pointer;
+  border:none;
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  font-weight:600;
+  font-size: 14px;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, #FF8533 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(255, 107, 0, 0.4); }
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--accent) 0%, #3385FF 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+}
+.btn-accent:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 102, 255, 0.4); }
+
+.logout{
+  background: #FEF2F2;
+  color: var(--danger);
+  border: 1px solid #FEE2E2;
+}
+.logout:hover { background: var(--danger); color: white; }
+
+/* Grid Layout */
+.jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+  gap: 30px;
+  padding: 0 24px;
+}
+
+/* Job Card */
+.job-card{
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid white;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.job-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-soft);
+  border-color: rgba(0, 102, 255, 0.1);
+}
+
+.job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.job-title {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.job-desc {
+  color: var(--text-light);
+  font-size: 14px;
+  margin-bottom: 20px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Status Badges */
+.status{
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight:700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pending_admin{background:#FFF7ED; color:#EA580C; }
+.pending_client_confirmation{background:#FEFCE8; color:#CA8A04; }
+.en_cours{background:#EFF6FF; color:#2563EB; }
+.terminée{background:#F0FDF4; color:#16A34A; }
+.rejected_admin{background:#FEF2F2; color:#DC2626; }
+
+/* Client Info Box */
+.client-info {
+  background: #F8FAFC;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.info-row i { color: var(--primary); width: 20px; text-align: center; }
+
+/* Photos */
+.photos{
+  display:flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+.photos::-webkit-scrollbar { height: 4px; }
+.photos::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+
+.photos img{
+  width: 80px;
+  height: 80px;
+  object-fit:cover;
+  border-radius: 12px;
+  border: 2px solid white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  cursor: zoom-in;
+  transition: transform 0.2s;
+}
+.photos img:hover{transform:scale(1.05)}
+
+/* Tech Card Specifics */
+.tech-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.badge-company { background: #EEF2FF; color: #4F46E5; }
+.badge-individual { background: #F3F4F6; color: #4B5563; }
+.tech-details {
+  background: #F8FAFC;
+  padding: 16px;
+  border-radius: 16px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.tech-details div { margin-bottom: 4px; }
+.tech-details strong { color: var(--text-light); display: inline-block; width: 110px; }
+
+/* Actions Area */
+.actions{
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap:16px;
+}
+.actions input,.actions textarea{
+  width:100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+.actions input:focus, .actions textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+}
+.btn-group { display: flex; gap: 12px; }
+.btn-group button { flex: 1; }
+
+/* Modal */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  backdrop-filter: blur(5px);
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+}
+.modal img{
+  max-width:95%;
+  max-height:95%;
+  border-radius:8px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+.modal span{
+  position:absolute;
+  top:20px;
+  right:30px;
+  color:white;
+  font-size:30px;
+  background: rgba(255,255,255,0.1);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor:pointer;
+  transition: background 0.2s;
+}
+.modal span:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+
+<body>
+
+<div class="navbar-glass">
+  <div class="logo-area">
+    <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+    <span>ProSav <span style="font-weight:400;color:var(--text-light)">Admin</span></span>
+  </div>
+
+  <div class="search-controls">
+    <input type="text" id="searchInput" class="modern-input" placeholder="Rechercher client, titre..." onkeyup="filterJobs()">
+    <select id="statusFilter" class="modern-input" onchange="filterJobs()" style="width:180px">
+      <option value="all">Tout voir</option>
+      <option value="pending_admin">⏳ En attente</option>
+      <option value="pending_client_confirmation">👤 Attente Client</option>
+      <option value="en_cours">🔨 En cours</option>
+      <option value="terminée">✅ Terminée</option>
+      <option value="rejected_admin">❌ Rejetée</option>
+    </select>
+  </div>
+
+  <div style="display:flex; gap: 16px; align-items:center;">
+    <div class="tabs-container">
+      <button class="tab active" onclick="switchTab('jobs')"><i class="fas fa-tools"></i> Demandes</button>
+      <button class="tab" onclick="switchTab('techs')"><i class="fas fa-user-hard-hat"></i> Techniciens <span id="tech-badge-count" style="background:var(--danger);color:white;padding:2px 8px;border-radius:10px;font-size:10px;display:none;margin-left:8px">0</span></button>
+    </div>
+    <button class="logout" onclick="logout()" style="padding:10px; border-radius:50%; width:40px; height:40px;">
+      <i class="fas fa-power-off"></i>
+    </button>
+  </div>
+</div>
+
+<div class="main-container">
+  <div class="stats-grid">
+    <div class="stat-card orange">
+      <div class="stat-icon"><i class="fas fa-clock"></i></div>
+      <div class="stat-value" id="stat-pending" style="color:var(--warning)">0</div>
+      <span class="stat-label">En attente Admin</span>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon"><i class="fas fa-hammer"></i></div>
+      <div class="stat-value" id="stat-open" style="color:var(--accent)">0</div>
+      <span class="stat-label">Demandes Ouvertes</span>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+      <div class="stat-value" id="stat-active">0</div>
+      <span class="stat-label">Missions En Cours</span>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+      <div class="stat-value" id="stat-completed" style="color:var(--success)">0</div>
+      <span class="stat-label">Terminées</span>
+    </div>
+  </div>
+  
+  <div id="jobs-view">
+    <div id="jobs" class="jobs-grid">
+      <div style="grid-column:1/-1;text-align:center;color:#64748b;padding:80px">
+        <i class="fas fa-circle-notch fa-spin fa-2x" style="color:var(--primary)"></i><br><br>Chargement des demandes...
+      </div>
+    </div>
+  </div>
+  
+  <div id="techs-view" style="display:none">
+    <div style="margin-bottom:20px;display:flex;justify-content:flex-end;padding-right:24px;">
+      <button class="btn-primary" onclick="exportTechnicians()" style="background:#10b981;display:flex;align-items:center;gap:8px;">
+        <i class="fas fa-file-excel"></i> Exporter Excel
+      </button>
+    </div>
+    <div id="techs-list" class="jobs-grid"></div>
+  </div>
+</div>
+
+<div id="photoModal" class="modal" onclick="closeModal(event)">
+  <span>&times;</span>
+  <img id="modalImg">
+</div>
+
+<div id="loginModal" class="modal" style="display:none;z-index:2000;">
+  <div style="background:white;padding:30px;border-radius:16px;width:100%;max-width:400px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+    <h2 style="margin-top:0;text-align:center;color:#6366f1;margin-bottom:20px;">🔐 Connexion Admin</h2>
+    <form id="loginForm" onsubmit="submitLogin(event)">
+      <div style="margin-bottom:15px;">
+        <label style="display:block;margin-bottom:5px;font-weight:600;font-size:14px;color:#475569;">Email</label>
+        <input type="email" id="loginEmail" required style="width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;">
+      </div>
+      <div style="margin-bottom:15px;">
+        <label style="display:block;margin-bottom:5px;font-weight:600;font-size:14px;color:#475569;">Mot de passe</label>
+        <input type="password" id="loginPass" required style="width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;">
+      </div>
+      <div style="margin-bottom:20px;display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="rememberMe" checked>
+        <label for="rememberMe" style="font-size:14px;color:#475569;cursor:pointer;">Se souvenir de moi</label>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:12px;font-size:16px;">Se connecter</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyC1QHsfYeO1L8ZxWw4acG2pVDUyO21_3cc",
+  authDomain: "testm-b7ab4.firebaseapp.com",
+  projectId: "testm-b7ab4",
+  storageBucket: "testm-b7ab4.firebasestorage.app",
+  messagingSenderId: "391652292744",
+  appId: "1:391652292744:web:998413b80e6ef064e0873d"
+});
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+auth.onAuthStateChanged(user=>{
+  if(!user){login();return;}
+  document.getElementById('loginModal').style.display = 'none';
+  db.collection('users').doc(user.uid).get().then(doc=>{
+    if(doc.exists && doc.data().isAdmin===true){
+      loadJobs();
+      loadTechnicians();
+    }else{
+      alert("Accès refusé");
+      auth.signOut();
+    }
+  });
+});
+
+function login(){
+  document.getElementById('loginModal').style.display = 'flex';
+}
+
+function submitLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  const remember = document.getElementById('rememberMe').checked;
+  
+  // Persistence: LOCAL (défaut) garde la session même après fermeture
+  // SESSION: garde la session seulement tant que l'onglet est ouvert
+  const persistence = remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
+  
+  auth.setPersistence(persistence)
+    .then(() => auth.signInWithEmailAndPassword(email, pass))
+    .catch(err => alert("Erreur de connexion: " + err.message));
+}
+
+function logout(){auth.signOut();}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const btn = Array.from(document.querySelectorAll('.tab')).find(b => b.getAttribute('onclick').includes(tab));
+  if(btn) btn.classList.add('active');
+  
+  if(tab === 'jobs') {
+    document.getElementById('jobs-view').style.display = 'block';
+    document.getElementById('techs-view').style.display = 'none';
+    document.querySelector('.search-controls').style.visibility = 'visible';
+  } else {
+    document.getElementById('jobs-view').style.display = 'none';
+    document.getElementById('techs-view').style.display = 'block';
+    document.querySelector('.search-controls').style.visibility = 'hidden';
+  }
+}
+
+let allJobsData = [];
+
+function loadJobs(){
+  db.collection('jobs').orderBy('createdAt','desc').limit(50)
+    .onSnapshot(async snap=>{
+      const container=document.getElementById('jobs');
+      if(snap.empty){
+        container.innerHTML="Aucune demande";
+        return;
+      }
+      
+      const promises = snap.docs.map(async doc => {
+        const j=doc.data();
+        j.id = doc.id;
+        if(j.clientId){
+          try{
+            const u = await db.collection('users').doc(j.clientId).get();
+            if(u.exists){
+              const d = u.data();
+              j.clientPhone = d.phone;
+              j.clientAddress = d.address;
+              if(d.name) j.clientName = d.name;
+            }
+          }catch(e){console.log(e);}
+        }
+        return j;
+      });
+      
+      allJobsData = await Promise.all(promises);
+      updateStats();
+      filterJobs();
+    });
+}
+
+function updateStats() {
+  let pending = 0, open = 0, active = 0, completed = 0;
+  allJobsData.forEach(j => {
+    if(j.status === 'pending_admin') pending++;
+    if(j.status === 'ouverte' || j.status === 'pending_client_confirmation') open++;
+    if(j.status === 'en_cours') active++;
+    if(j.status === 'terminée') completed++;
+  });
+  
+  document.getElementById('stat-pending').innerText = pending;
+  document.getElementById('stat-open').innerText = open;
+  document.getElementById('stat-active').innerText = active;
+  document.getElementById('stat-completed').innerText = completed;
+}
+
+let allTechniciansData = [];
+
+function loadTechnicians() {
+  db.collection('users')
+    .where('type', '==', 'prestataire')
+    .where('status', '==', 'pending')
+    .onSnapshot(snap => {
+      const container = document.getElementById('techs-list');
+      const badge = document.getElementById('tech-badge-count');
+      
+      allTechniciansData = snap.docs.map(doc => ({id: doc.id, ...doc.data()}));
+
+      if(snap.size > 0) {
+        badge.innerText = snap.size;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+
+      if(snap.empty) {
+        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:40px">Aucune inscription en attente</div>';
+        return;
+      }
+      
+      container.innerHTML = snap.docs.map(doc => renderTechnician(doc.id, doc.data())).join('');
+    });
+}
+
+function exportTechnicians() {
+  if(!allTechniciansData || allTechniciansData.length === 0) {
+    return alert("Aucune donnée à exporter");
+  }
+
+  const data = allTechniciansData.map(t => ({
+    "Nom": t.name || "",
+    "Email": t.email || "",
+    "Téléphone": t.phone || "",
+    "Adresse": t.address || "",
+    "Type": t.isEntreprise ? "Entreprise" : "Particulier",
+    "RC": t.rc || "",
+    "NIF": t.nif || "",
+    "Spécialités": (t.expertises || []).join(", "),
+    "Date inscription": t.createdAt ? new Date(t.createdAt.seconds * 1000).toLocaleDateString() : ""
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Techniciens");
+  XLSX.writeFile(wb, "techniciens_techmarket.xlsx");
+}
+
+function renderTechnician(id, t) {
+  const isCompany = t.isEntreprise === true;
+  const badgeClass = isCompany ? 'badge-company' : 'badge-individual';
+  const badgeText = isCompany ? '<i class="fas fa-building"></i> Entreprise' : '<i class="fas fa-user"></i> Technicien';
+  
+  // --- GESTION DES PIÈCES JOINTES (CV & PHOTOS) ---
+  let attachmentsHtml = '';
+
+  // 1. Photos des travaux
+  const workPhotos = t.additionalPhotos || t.workPhotos || [];
+  if (workPhotos && workPhotos.length > 0) {
+    let photosList = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">';
+    workPhotos.forEach(p => {
+      let src = p;
+      if (typeof p === 'string' && !p.startsWith("http")) {
+        src = "data:image/jpeg;base64," + p;
+      }
+      photosList += `<img src="${src}" onclick="openModal(this.src)" style="width:60px;height:60px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="Voir la photo">`;
+    });
+    photosList += '</div>';
+    attachmentsHtml += `<div style="margin-bottom:15px;"><div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px;"><i class="fas fa-images"></i> Photos des travaux</div>${photosList}</div>`;
+  }
+
+  // 2. CV (PDF ou Image)
+  const cvData = t.cvUrl || t.cv;
+  if (cvData) {
+    let fileName = t.cvFileName || 'CV_Technicien';
+    let href = cvData;
+    let icon = '📄';
+    let typeLabel = 'Document';
+
+    if (typeof cvData === 'string' && !cvData.startsWith("http")) {
+      if (cvData.startsWith("JVBER")) {
+        href = "data:application/pdf;base64," + cvData;
+        if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+        icon = '';
+        typeLabel = 'PDF';
+      } else {
+        href = "data:image/jpeg;base64," + cvData;
+        if (!fileName.toLowerCase().endsWith('.jpg') && !fileName.toLowerCase().endsWith('.jpeg')) fileName += '.jpg';
+        icon = '';
+        typeLabel = 'Image';
+      }
+    }
+    
+    attachmentsHtml += `
+      <div style="margin-bottom:15px;">
+        <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px;">Curriculum Vitae</div>
+        <a href="${href}" target="_blank" download="${fileName}" style="display:flex;align-items:center;gap:10px;background:#f8fafc;padding:10px;border-radius:8px;text-decoration:none;color:#334155;border:1px solid #e2e8f0;transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">
+          <span style="font-size:20px">${icon}</span>
+          <div style="flex:1;overflow:hidden;">
+            <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fileName}</div>
+            <div style="font-size:11px;color:#64748b;">${typeLabel} - Cliquer pour télécharger</div>
+          </div>
+          <span style="color:#6366f1;font-size:18px;"><i class="fas fa-download"></i></span>
+        </a>
+      </div>`;
+  }
+
+  if (!attachmentsHtml) {
+    attachmentsHtml = '<div style="padding:15px;background:#f8fafc;border-radius:8px;border:1px dashed #cbd5e1;color:#94a3b8;font-size:13px;text-align:center;margin:10px 0;">🚫 Aucune pièce jointe fournie</div>';
+  }
+
+  const companyDetails = isCompany ? `
+    <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1">
+      <div><strong>RC:</strong> ${t.rc || '-'}</div>
+      <div><strong>NIF:</strong> ${t.nif || '-'}</div>
+      <div><strong>AI:</strong> ${t.ai || '-'}</div>
+    </div>
+  ` : '';
+
+  return `
+  <div class="job-card">
+    <div class="job-header">
+      <h3 class="job-title">${t.name || 'Sans nom'}</h3>
+      <span class="tech-badge ${badgeClass}">${badgeText}</span>
+    </div>
+    
+    <div class="tech-details">
+      <div><strong>Email:</strong> ${t.email}</div>
+      <div><strong>Tél:</strong> ${t.phone}</div>
+      <div><strong>Adresse:</strong> ${t.address || 'Non définie'}</div>
+      <div><strong>Spécialités:</strong> ${(t.expertises || []).join(', ')}</div>
+      ${companyDetails}
+    </div>
+
+    ${attachmentsHtml}
+
+    <div class="actions">
+      <div class="btn-group">
+        <button class="btn-primary" style="background:#10b981" onclick="approveTech('${id}', '${t.name}')"><i class="fas fa-check"></i> Accepter</button>
+        <button class="logout" onclick="rejectTech('${id}')"><i class="fas fa-times"></i> Refuser</button>
+      </div>
+    </div>
+  </div>
+  `;
+}
+
+function approveTech(id, name) {
+  if(confirm(`Confirmer l'activation du compte pour ${name} ?`)) {
+    db.collection('users').doc(id).update({
+      status: 'approved',
+      approvedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => {
+      sendNotification(id, "Demande acceptée ✅", "L'admin a accepté votre demande. Vous pouvez maintenant vous connecter.", "account_approved");
+      alert("Compte activé avec succès !");
+    }).catch(e => alert("Erreur: " + e.message));
+  }
+}
+
+function rejectTech(id) {
+  const reason = prompt("Motif du refus (sera visible par l'utilisateur) :");
+  if(reason) {
+    db.collection('users').doc(id).update({
+      status: 'rejected',
+      rejectionReason: reason,
+      rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+}
+
+function filterJobs() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+  const statusFilter = document.getElementById('statusFilter').value;
+
+  const filtered = allJobsData.filter(j => {
+    const title = j.title ? j.title.toLowerCase() : '';
+    const client = j.clientName ? j.clientName.toLowerCase() : '';
+    const statusText = j.status ? j.status.toLowerCase().replace('_', ' ') : '';
+
+    const matchesSearch = title.includes(searchTerm) || 
+                          client.includes(searchTerm) ||
+                          statusText.includes(searchTerm);
+
+    const matchesStatus = statusFilter === 'all' || j.status === statusFilter || (statusFilter === 'en_cours' && j.status === 'accepted');
+    return matchesSearch && matchesStatus;
+  });
+
+  const container = document.getElementById('jobs');
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b">Aucun résultat trouvé</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(j => renderJob(j.id, j)).join('');
+}
+
+function getPhotoHtml(photoString) {
+  let src = "";
+  if (photoString.startsWith("http")) {
+    src = photoString;
+  } else {
+    src = "data:image/jpeg;base64," + photoString;
+  }
+  return `<img src="${src}" onclick="openModal(this.src)">`;
+}
+
+function renderJob(id,j){
+  const photos=j.photos||[];
+  const photosHtml=photos.length?
+    `<div class="photos">
+      ${photos.map(p=>getPhotoHtml(p)).join('')}
+    </div>`:
+    `<p style="color:#9ca3af">Aucune photo</p>`;
+
+  let actionsHtml = '';
+  if(j.status==='pending_admin'){
+    actionsHtml = `
+    <div class="actions">
+      <input id="price-${id}" type="number" placeholder="Prix (DA)">
+      <textarea id="comment-${id}" rows="2" placeholder="Commentaire (optionnel)"></textarea>
+      <div style="margin:10px 0;">
+        <label style="font-size:12px;font-weight:600;color:#64748b;display:block;margin-bottom:5px;"><i class="fas fa-paperclip"></i> Joindre un devis (PDF, Excel, etc.)</label>
+        <input type="file" id="quote-file-${id}" style="width:100%;border:1px dashed #cbd5e1;padding:8px;border-radius:8px;">
+      </div>
+      <div class="btn-group">
+        <button class="btn-primary" id="btn-approve-${id}" onclick="approve('${id}')"><i class="fas fa-check"></i> Valider</button>
+        <button class="logout" onclick="reject('${id}')"><i class="fas fa-times"></i> Rejeter</button>
+      </div>
+    </div>`;
+  } else if(j.status==='en_cours'){
+    // Bouton supprimé pour l'admin
+    actionsHtml = '';
+  }
+
+  // Définir l'icône de statut
+  let statusIcon = '';
+  if(j.status === 'pending_admin') statusIcon = '<i class="fas fa-hourglass-half"></i>';
+  else if(j.status === 'en_cours') statusIcon = '<i class="fas fa-hammer"></i>';
+  else if(j.status === 'terminée') statusIcon = '<i class="fas fa-check-circle"></i>';
+  else if(j.status === 'rejected_admin') statusIcon = '<i class="fas fa-ban"></i>';
+
+  return `
+  <div class="job-card">
+    <div class="job-header">
+      <h3 class="job-title">${j.title}</h3>
+      <span class="status ${j.status}">${statusIcon} ${j.status.replace('_', ' ')}</span>
+    </div>
+    
+    <div class="job-desc">${j.description}</div>
+    
+    <div class="client-info">
+      <div class="info-row"><i class="far fa-user"></i> ${j.clientName}</div>
+      <div class="info-row"><i class="far fa-envelope"></i> ${j.clientEmail}</div>
+      <div class="info-row"><i class="fas fa-phone-alt"></i> ${j.clientPhone || 'Non renseigné'}</div>
+      ${j.clientAddress ? `<div class="info-row"><i class="fas fa-map-marker-alt"></i> ${j.clientAddress}</div>` : ''}
+    </div>
+
+    ${photosHtml}
+
+    ${actionsHtml}
+  </div>`;
+}
+
+function sendNotification(userId, title, body, type, jobId) {
+  if(!userId) return;
+  const notifData = {
+    userId: userId,
+    title: title,
+    body: body,
+    read: false,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    type: type || 'admin_info'
+  };
+  if(jobId) notifData.jobId = jobId;
+
+  db.collection('notifications').add(notifData).catch(e => console.error("Erreur envoi notif:", e));
+}
+
+async function approve(id){
+  const priceInput = document.getElementById(`price-${id}`);
+  const commentInput = document.getElementById(`comment-${id}`);
+  const fileInput = document.getElementById(`quote-file-${id}`);
+  const btn = document.getElementById(`btn-approve-${id}`);
+
+  const price = priceInput.value;
+  const comment = commentInput.value;
+  
+  if(!price || price <= 0) {
+    alert("Prix invalide. Veuillez entrer un montant supérieur à 0.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Envoi en cours...";
+
+  try {
+    const updateData = { 
+      status:'pending_client_confirmation', 
+      adminApprovedPrice:Number(price), 
+      adminComment:comment, 
+      approvedAt:firebase.firestore.FieldValue.serverTimestamp() 
+    };
+
+    // --- Logique d'upload en Base64 ---
+    if (fileInput.files.length > 0) {
+      const file = fileInput.files[0];
+
+      // ⚠️ AVERTISSEMENT sur la taille du fichier
+      if (file.size > 800000) { // ~0.8MB, pour être sûr
+          const confirmed = confirm(
+            "⚠️ ATTENTION : Le fichier est volumineux (" + Math.round(file.size / 1024) + " Ko).\n\n" +
+            "Les fichiers de plus de 1 Mo peuvent causer une erreur et ne pas être envoyés.\n\n" +
+            "Voulez-vous continuer quand même ?"
+          );
+          if (!confirmed) {
+            btn.disabled = false;
+            btn.innerText = "✅ Valider";
+            return;
+          }
+      }
+
+      btn.innerText = "Conversion du devis...";
+      
+      const base64String = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = (e) => reject(e);
+        reader.readAsDataURL(file);
+      });
+
+      updateData.adminQuoteUrl = base64String; 
+    }
+    // --- Fin de la logique d'upload ---
+    // --- Fin de la logique Base64 ---
+
+    btn.innerText = "Mise à jour...";
+    const job = allJobsData.find(j => j.id === id);
+
+    await db.collection('jobs').doc(id).update(updateData);
+    if(job && job.clientId) {
+      sendNotification(job.clientId, "Devis disponible ✅", `L'admin a estimé votre demande à ${price} DA. Veuillez confirmer.`, "job_validated", id);
+    }
+    alert("Demande validée avec succès !");
+  } catch (e) {
+    console.error("Erreur lors de la validation :", e);
+    alert("Une erreur est survenue : " + e.message);
+    
+    let errorMessage = "Une erreur est survenue : " + e.message;
+    if (e.message.includes("maximum size") || e.code === 'invalid-argument') {
+        errorMessage = "❌ ERREUR : Le fichier est trop volumineux pour être sauvegardé dans la base de données. Veuillez utiliser un fichier plus petit.";
+    }
+    
+    alert(errorMessage);
+    btn.disabled = false;
+    btn.innerText = "✅ Valider";
+  }
+}
+
+function reject(id){
+  const c=prompt("Motif du rejet");
+  if(!c)return;
+  
+  const job = allJobsData.find(j => j.id === id);
+
+  db.collection('jobs').doc(id).update({
+    status:'rejected_admin',
+    adminComment:c,
+    rejectedAt:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    if(job && job.clientId) {
+      sendNotification(job.clientId, "Demande rejetée ❌", `Motif: ${c}`, "job_rejected", id);
+    }
+  });
+}
+
+function finishJob(id){
+  if(!confirm("Confirmer que le travail est terminé ?")) return;
+  
+  const job = allJobsData.find(j => j.id === id);
+  
+  db.collection('jobs').doc(id).update({
+    status: 'terminée',
+    finishedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    if(job.clientId) sendNotification(job.clientId, "Demande Terminée 🎉", "Votre demande a été marquée comme terminée.", "job_completed", id);
+    if(job.acceptedBy) sendNotification(job.acceptedBy, "Félicitations 🌟", "Le travail a été marqué comme terminé.", "job_completed", id);
+    alert("Demande clôturée avec succès !");
+  });
+}
+
+function openModal(url){
+  document.getElementById('modalImg').src=url;
+  document.getElementById('photoModal').style.display='flex';
+}
+function closeModal(e){
+  if(e.target.tagName==='IMG')return;
+  document.getElementById('photoModal').style.display='none';
+}
+</script>
+
+</body>
+</html>

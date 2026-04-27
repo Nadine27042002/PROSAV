@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer Compte Admin - ProSav</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #059669;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #dc2626;
+        }
+
+        .info-box {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #78350f;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .info-box ol {
+            margin-left: 20px;
+            color: #78350f;
+            font-size: 13px;
+        }
+
+        .info-box ol li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Créer Compte Admin</h1>
+        <p class="subtitle">ProSav - Configuration initiale</p>
+
+        <div class="info-box">
+            <h3>⚠️ Instructions importantes :</h3>
+            <ol>
+                <li>Remplacez d'abord la config Firebase dans ce fichier (ligne 180)</li>
+                <li>Créez votre compte admin avec ce formulaire</li>
+                <li>Notez bien vos identifiants !</li>
+                <li>Utilisez ces identifiants pour vous connecter au dashboard</li>
+            </ol>
+        </div>
+
+        <form id="adminForm">
+            <div class="form-group">
+                <label>Nom complet</label>
+                <input type="text" id="name" required placeholder="Admin TechMarket">
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" required placeholder="admin@techmarketdz.com">
+            </div>
+
+            <div class="form-group">
+                <label>Téléphone</label>
+                <input type="tel" id="phone" required placeholder="+213 XXX XXX XXX">
+            </div>
+
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" id="password" required placeholder="Min 6 caractères">
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                Créer le compte admin
+            </button>
+        </form>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ⚠️ REMPLACEZ AVEC VOTRE CONFIGURATION FIREBASE
+        const firebaseConfig = {
+       apiKey: "AIzaSyC1QHsfYeO1L8ZxWw4acG2pVDUyO21_3cc",
+       authDomain: "testm-b7ab4.firebaseapp.com",
+       projectId: "testm-b7ab4",
+       storageBucket: "testm-b7ab4.firebasestorage.app",
+       messagingSenderId: "391652292744",
+       appId: "1:391652292744:web:998413b80e6ef064e0873d"
+};
+
+        // Initialiser Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        document.getElementById('adminForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+
+            const submitBtn = document.getElementById('submitBtn');
+            const message = document.getElementById('message');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Création en cours...';
+            message.style.display = 'none';
+
+            try {
+                // Créer le compte
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+
+                // Créer le document admin dans Firestore
+                await db.collection('users').doc(user.uid).set({
+                    type: 'admin',
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    isAdmin: true
+                });
+
+                // Afficher le message de succès
+                message.className = 'message success';
+                message.style.display = 'block';
+                message.innerHTML = `
+                    <strong>✅ Compte admin créé avec succès !</strong><br><br>
+                    <strong>Email:</strong> ${email}<br>
+                    <strong>Mot de passe:</strong> ${password}<br><br>
+                    <strong>⚠️ Notez bien ces identifiants !</strong><br>
+                    <br>
+                    Vous pouvez maintenant vous connecter au dashboard admin.
+                `;
+
+                // Réinitialiser le formulaire
+                document.getElementById('adminForm').reset();
+
+                // Déconnexion automatique
+                setTimeout(() => {
+                    auth.signOut().then(() => {
+                        alert('Vous pouvez maintenant accéder au dashboard admin avec vos identifiants.');
+                        window.location.href = 'admin_dashboard.html';
+                    });
+                }, 3000);
+
+            } catch (error) {
+                message.className = 'message error';
+                message.style.display = 'block';
+                
+                let errorMessage = error.message;
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = 'Cet email est déjà utilisé';
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = 'Le mot de passe doit contenir au moins 6 caractères';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'Email invalide';
+                } else if (error.code === 'permission-denied') {
+                    errorMessage = `
+                        <strong>⛔ Permission refusée (Règles Firestore)</strong><br>
+                        Impossible d'écrire dans la base de données.<br><br>
+                        <strong>Solution :</strong> Copiez ces règles dans Firebase Console > Firestore > Règles :<br>
+                        <pre style="background:#333; color:#fff; padding:10px; border-radius:5px; margin-top:5px; font-size:11px; overflow-x:auto; text-align:left;">
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == userId;
+    }
+    match /jobs/{jobId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+                    `;
+                    message.innerHTML = errorMessage;
+                    return; // Stop here to keep the HTML formatting
+                }
+
+                message.innerHTML = `<strong>❌ Erreur:</strong> ${errorMessage}`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Créer le compte admin';
+            }
+        });
+    </script>
+</body>
+</html>
